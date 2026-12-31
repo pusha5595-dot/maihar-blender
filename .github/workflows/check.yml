@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['camera.py', 'camera.json', 'scenes/**', 'tests/**', 'check.sh', '.github/workflows/check.yml']
+    paths: ['camera.py', 'camera.json', 'route.py', 'route.json', 'scenes/**', 'tests/**', 'check.sh', '.github/workflows/check.yml']
 permissions:
   contents: read
 concurrency:
@@ -35,5 +35,6 @@ jobs:
           path: |
             build/preview.mp4
             build/motion.json
+            build/route-check.png
           if-no-files-found: error
           retention-days: 1

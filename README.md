@@ -21,3 +21,7 @@ blender -b --disable-autoexec scenes/Maihar-V4.blend --python-exit-code 1 -P cam
 ```
 
 Choose a fresh output folder each time. Open Variant.blend to inspect the new active camera.
+
+## 30-second route
+
+The new route.py importer uses 720 extra camera samples in route.json. Six shots start at 181, 301, 466, 565, 676 and 826. The test validates timing, jumps and Blender keyframes and renders frame 192 against the original V4 fixture. The finished video uses an expanded environment for the stairs, summit and ropeway. The CI image is a camera check only.
