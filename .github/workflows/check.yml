@@ -1,0 +1,39 @@
+name: Maihar camera tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['camera.py', 'camera.json', 'scenes/**', 'tests/**', 'check.sh', '.github/workflows/check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: maihar-camera-tests
+  cancel-in-progress: true
+jobs:
+  test:
+    if: github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Blender 4.3.2 and FFmpeg
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          curl -fsSL --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  blender.tar.xz' | sha256sum -c -
+          tar -xf blender.tar.xz
+          echo "$PWD/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Validate generator and sample 12 frames
+        run: bash check.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: maihar-camera-check
+          path: |
+            build/preview.mp4
+            build/motion.json
+          if-no-files-found: error
+          retention-days: 1

@@ -1,0 +1,8 @@
+{
+  "source_camera": "Continuous dive",
+  "lens_mm": 24.2,
+  "horizontal_offset": 0.0,
+  "vertical_offset": 0.0,
+  "motion_blur": 0.105,
+  "markers": ["Ropeway", "Bank above Maihar", "Descent", "Follow the pilgrims"]
+}
