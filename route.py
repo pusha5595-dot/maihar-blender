@@ -6,8 +6,10 @@ import json
 def read_route(path='route.json'):
     shots=json.loads(Path(path).read_text())
     cursor=181
-    if len(shots)!=6:
-        raise ValueError('Expected six new shots')
+    if len(shots) not in (6,8):
+        raise ValueError('Expected six or eight shots after the opening')
+    if len(shots)==8 and tuple(sh['first'] for sh in shots)!=(181,305,382,469,569,676,766,829):
+        raise ValueError('Unexpected cut in the nine-shot edit')
     for shot in shots:
         if shot['first']!=cursor or not shot['keys']:
             raise ValueError('Gap or overlap')
@@ -47,13 +49,18 @@ def install(scene,shots):
 if __name__=='__main__':
     import bpy
     s=bpy.context.scene
-    shots=read_route()
+    import sys
+    args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+    shots=read_route(args[0] if args else 'route.json')
     cam=install(s,shots)
     for shot in shots:
-        for k in (0,len(shot['keys'])-1):
+        for k in range(len(shot['keys'])):
             s.frame_set(shot['first']+k)
             if dist(cam.matrix_world.translation,shot['keys'][k][:3])>.001:
                 raise ValueError('Camera keyframe mismatch')
+            if dist(cam.rotation_euler,shot['keys'][k][3:6])>.0001 or abs(cam.data.lens-shot['keys'][k][6])>.001:
+                raise ValueError(f'Camera orientation or focal length mismatch at {s.frame_current}')
+    print('Verified camera transforms and lenses on frames 181–900')
     s.frame_set(192)
     s.camera=cam
     s.render.resolution_percentage=50
